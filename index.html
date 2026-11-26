@@ -2079,19 +2079,56 @@ function sortearTemas() {
 }
 
 function renderBanner() {
-  const hoje = rows.find(r => r.data_iso === "2026-11-25" || r.status === "Hoje") || rows[0];
-  const dupla = [hoje.dupla, [hoje.integrante_1, hoje.integrante_2].filter(Boolean).join(" e ")].filter(Boolean).join(" — ") || "A definir";
-  const tema = hoje.tema_abertura && hoje.tema_abertura.trim() ? hoje.tema_abertura : "Tema livre / a definir";
-  const modCount = rows.filter(isModified).length;
+  // Usa a data local do navegador; não depende de um status "Hoje" que pode ficar antigo.
+  const agora = new Date();
+  const hojeIso = [
+    agora.getFullYear(),
+    String(agora.getMonth() + 1).padStart(2, "0"),
+    String(agora.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const emAberto = rows
+    .filter(r => r.data_iso && r.data_iso >= hojeIso && r.status !== "Concluído")
+    .sort((a, b) => a.data_iso.localeCompare(b.data_iso));
+
+  const temDupla = r => Boolean(
+    (r.dupla && r.dupla.trim()) ||
+    (r.integrante_1 && r.integrante_1.trim()) ||
+    (r.integrante_2 && r.integrante_2.trim())
+  );
+
+  const compromissoHoje = emAberto.find(r => r.data_iso === hojeIso && temDupla(r));
+  const proximaComDupla = emAberto.find(r => r.data_iso > hojeIso && temDupla(r));
+  const proximaData = emAberto[0];
+
+  const destaque = compromissoHoje || proximaComDupla || proximaData;
+
+  if (!destaque) {
+    document.getElementById("bannerHoje").innerHTML = `
+      <div><strong>🎉 Todas as apresentações foram concluídas!</strong></div>
+      <div><button onclick="abrirResumoGeral()">📢 Resumo p/ Turma</button></div>
+    `;
+    return;
+  }
+
+  const ehHoje = destaque.data_iso === hojeIso;
+  const titulo = ehHoje ? "🎤 Apresentação de hoje" : "📅 Próxima apresentação";
+  const dupla = [
+    destaque.dupla,
+    [destaque.integrante_1, destaque.integrante_2].filter(Boolean).join(" e ")
+  ].filter(Boolean).join(" — ") || "Dupla a definir";
+  const tema = destaque.tema_abertura && destaque.tema_abertura.trim()
+    ? destaque.tema_abertura
+    : "Tema livre / a definir";
+
   document.getElementById("bannerHoje").innerHTML = `
     <div>
-      <strong>📌 Destaque do dia (${hoje.data_br} — ${hoje.dia_semana}):</strong>
+      <strong>${titulo} (${destaque.data_br} — ${destaque.dia_semana}):</strong>
       <span>${dupla}</span> • <span style="color:var(--muted)">${tema}</span>
-      ${modCount ? ` • <span class="badge b-modificado">${modCount} alteração(ões)/inclusão(ões)</span>` : ""}
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button onclick="abrirResumoGeral()">📢 Resumo p/ Turma</button>
-      <button class="primary" onclick="abrirModal('${hoje.id_slot}')">📣 Aviso do Dia</button>
+      <button class="primary" onclick="abrirModal('${destaque.id_slot}')">📣 Aviso da Apresentação</button>
     </div>
   `;
 }
@@ -2373,6 +2410,7 @@ function toggleTheme() {
 }
 
 render();
+setInterval(renderBanner, 60 * 1000);
 iniciarSincronizacao();
 </script>
 </body>
