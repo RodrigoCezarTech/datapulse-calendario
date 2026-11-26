@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Generation Brasil — DataPulse Calendário de Abertura</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --surface: #131d31;
+    --surface-2: #1b2842;
+    --surface-3: #243556;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #2b3e63;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --ok: #22c55e;
+    --ok-soft: rgba(34, 197, 94, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --indigo: #818cf8;
+    --indigo-soft: rgba(129, 140, 248, 0.16);
+    --danger: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.1);
+    --ok: #15803d;
+    --ok-soft: rgba(21, 128, 61, 0.12);
+    --warn: #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.12);
+    --indigo: #4f46e5;
+    --indigo-soft: rgba(79, 70, 229, 0.12);
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(8px);
+  }
+  .topbar-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+  .logo-wrap svg {
+    height: 44px;
+    width: auto;
+    display: block;
+  }
+  .brand-copy { min-width: 0; }
+  .brand-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 3px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.02rem, 1.8vw, 1.28rem);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 2px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, select, input {
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+  button {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  button:hover {
+    border-color: var(--accent);
+    background: var(--surface-3);
+  }
+  button.primary {
+    background: var(--accent);
+    color: #062538;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  button.primary:hover { filter: brightness(1.06); }
+  button.ghost-danger {
+    color: var(--danger);
+    border-color: rgba(248, 113, 113, 0.35);
+  }
+  .page {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 18px 20px 64px;
+  }
+  .destaque-hoje {
+    background: linear-gradient(90deg, var(--accent-soft), transparent);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+  }
+  .kpi .lbl {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .kpi .num {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex: 1 1 520px;
+  }
+  .view-tabs {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .view-tab {
+    border: none;
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .view-tab.active {
+    background: var(--accent);
+    color: #062538;
+  }
+  input, select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1140px;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+    font-size: 0.85rem;
+  }
+  th {
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  tr.row-hoje { background: var(--accent-soft); }
+  tr.row-alterado { background: rgba(245, 158, 11, 0.08); }
+  .cell-input {
+    width: 100%;
+    min-width: 105px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 5px 7px;
+    color: var(--text);
+    font-size: 0.84rem;
+  }
+  .cell-input:hover { border-color: var(--border); }
+  .cell-input:focus {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    outline: none;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    gap: 12px;
+  }
+  .slot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .slot-card.is-hoje {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .slot-card.is-alterado {
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badges-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .b-Hoje { background: var(--accent-soft); color: var(--accent); }
+  .b-Agendado { background: var(--ok-soft); color: var(--ok); }
+  .b-Concluído { background: var(--indigo-soft); color: var(--indigo); }
+  .b-Pendente, .b-A\ Definir { background: var(--warn-soft); color: var(--warn); }
+  .b-modificado {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .field-box label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .field-box input, .field-box select {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 0.84rem;
+  }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 620px;
+    width: 100%;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  textarea {
+    width: 100%;
+    min-height: 175px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    margin: 10px 0 14px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--ok);
+    color: #052e16;
+    font-weight: 700;
+    padding: 10px 15px;
+    border-radius: 10px;
+    display: none;
+    z-index: 70;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 768px) {
+    .topbar { padding: 10px 14px; }
+    .brand { gap: 10px; flex: 1 1 100%; }
+    .logo-wrap { padding: 3px 8px; }
+    .logo-wrap svg { height: 36px; }
+    .actions {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page { padding: 14px 14px 64px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 64" width="205" height="64" role="img" aria-label="Generation Brasil">
+  <defs>
+    <linearGradient id="genBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(32, 32)">
+    <g stroke="#ffffff" stroke-width="0.9">
+      <path d="M 0 -27 A 27 27 0 0 1 9.8 -25.1 L 7.2 -18.5 A 19.8 19.8 0 0 0 0 -19.8 Z" fill="#E5243B"/>
+      <path d="M 10.3 -24.9 A 27 27 0 0 1 18.7 -19.5 L 13.7 -14.3 A 19.8 19.8 0 0 0 7.6 -18.3 Z" fill="#DDA63A"/>
+      <path d="M 19.1 -19.1 A 27 27 0 0 1 24.7 -10.9 L 18.1 -8 A 19.8 19.8 0 0 0 14 -14 Z" fill="#4C9F38"/>
+      <path d="M 24.9 -10.3 A 27 27 0 0 1 27 -0.6 L 19.8 -0.4 A 19.8 19.8 0 0 0 18.3 -7.6 Z" fill="#C5192D"/>
+      <path d="M 27 0 A 27 27 0 0 1 25.1 9.8 L 18.5 7.2 A 19.8 19.8 0 0 0 19.8 0 Z" fill="#FF3A21"/>
+      <path d="M 24.9 10.3 A 27 27 0 0 1 19.5 18.7 L 14.3 13.7 A 19.8 19.8 0 0 0 18.3 7.6 Z" fill="#26BDE2"/>
+      <path d="M 19.1 19.1 A 27 27 0 0 1 10.9 24.7 L 8 18.1 A 19.8 19.8 0 0 0 14 14 Z" fill="#FCC30B"/>
+      <path d="M 10.3 24.9 A 27 27 0 0 1 0.6 27 L 0.4 19.8 A 19.8 19.8 0 0 0 7.6 18.3 Z" fill="#A21942"/>
+      <path d="M 0 27 A 27 27 0 0 1 -9.8 25.1 L -7.2 18.5 A 19.8 19.8 0 0 0 0 19.8 Z" fill="#FD6925"/>
+      <path d="M -10.3 24.9 A 27 27 0 0 1 -18.7 19.5 L -13.7 14.3 A 19.8 19.8 0 0 0 -7.6 18.3 Z" fill="#DD1367"/>
+      <path d="M -19.1 19.1 A 27 27 0 0 1 -24.7 10.9 L -18.1 8 A 19.8 19.8 0 0 0 -14 14 Z" fill="#FD9D24"/>
+      <path d="M -24.9 10.3 A 27 27 0 0 1 -27 0.6 L -19.8 0.4 A 19.8 19.8 0 0 0 -18.3 7.6 Z" fill="#BF8B2E"/>
+      <path d="M -27 0 A 27 27 0 0 1 -25.1 -9.8 L -18.5 -7.2 A 19.8 19.8 0 0 0 -19.8 0 Z" fill="#3F7E44"/>
+      <path d="M -24.9 -10.3 A 27 27 0 0 1 -19.5 -18.7 L -14.3 -13.7 A 19.8 19.8 0 0 0 -18.3 -7.6 Z" fill="#0A97D9"/>
+      <path d="M -19.1 -19.1 A 27 27 0 0 1 -10.9 -24.7 L -8 -18.1 A 19.8 19.8 0 0 0 -14 -14 Z" fill="#56C02B"/>
+      <path d="M -10.3 -24.9 A 27 27 0 0 1 -3.8 -26.7 L -2.8 -19.6 A 19.8 19.8 0 0 0 -7.6 -18.3 Z" fill="#00689D"/>
+      <path d="M -3.2 -26.8 A 27 27 0 0 1 -0.6 -27 L -0.4 -19.8 A 19.8 19.8 0 0 0 -2.3 -19.7 Z" fill="#19486A"/>
+    </g>
+    <circle cx="0" cy="0" r="19.2" fill="#ffffff"/>
+    <path d="M 4.6 -5.8 C 2.2 -8.2 -2.2 -8.0 -4.8 -5.0 C -7.4 -2.0 -7.2 3.2 -4.2 6.0 C -1.4 8.6 3.4 8.2 6.2 5.2 L 6.2 0.4 L 1.2 0.4"
+          fill="none" stroke="url(#genBlue)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="68" y="33" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="22" fill="currentColor" letter-spacing="-0.4">Generation</text>
+  <rect x="68" y="38" width="66" height="2" rx="1" fill="#0284c7"/>
+  <text x="68" y="52" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="10.5" fill="#0284c7" letter-spacing="2.2">BRASIL</text>
+</svg>
+      </div>
+      <div class="brand-copy">
+        <span class="brand-kicker">DataPulse • Análise de Dados</span>
+        <h1>Calendário de Abertura</h1>
+        <div class="subtitle">Novembro/2026 a Fevereiro/2027 • Seg a Sex</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="filtrarProximas()">⚡ Próximas Duplas</button>
+      <button onclick="filtrarAlterados()">✏️ Alterados/Inclusos</button>
+      <button class="primary" onclick="abrirResumoGeral()">📢 Resumo da Turma</button>
+      <button onclick="sortearTemas()">🎲 Sortear Temas</button>
+      <button onclick="exportCSV()">⬇️ CSV</button>
+      <button onclick="exportICS()">📅 .ICS</button>
+      <button onclick="toggleTheme()">🌓 Tema</button>
+      <button class="ghost-danger" onclick="resetDados()">↺ Restaurar</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="destaque-hoje" id="bannerHoje"></section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="controls">
+    <div class="filter-group">
+      <input type="text" id="busca" placeholder="Buscar dupla, nome, tema ou data..." oninput="render()" style="min-width: 210px; flex: 1 1 200px;" />
+      <select id="filtroMes" onchange="render()">
+        <option value="ALL">Todos os meses (Nov/26 – Fev/27)</option>
+        <option value="2026-11 (Novembro)">Novembro 2026</option>
+        <option value="2026-12 (Dezembro)">Dezembro 2026</option>
+        <option value="2027-01 (Janeiro)">Janeiro 2027</option>
+        <option value="2027-02 (Fevereiro)">Fevereiro 2027</option>
+      </select>
+      <select id="filtroStatus" onchange="render()">
+        <option value="ALL">Todos os status</option>
+        <option value="Hoje">Hoje</option>
+        <option value="Agendado">Agendado</option>
+        <option value="Concluído">Concluído</option>
+        <option value="Pendente">Pendente</option>
+        <option value="A Definir">A Definir</option>
+      </select>
+      <button onclick="limparFiltros()">Limpar filtros</button>
+    </div>
+
+    <div class="view-tabs" role="tablist">
+      <button class="view-tab active" id="tabCards" onclick="setView('cards')">🗂️ Cards</button>
+      <button class="view-tab" id="tabTabela" onclick="setView('table')">📋 Tabela</button>
+    </div>
+  </section>
+
+  <section id="viewArea"></section>
+</main>
+
+<div class="modal-bg" id="modalAviso">
+  <div class="modal">
+    <h3 style="margin:0 0 4px;" id="modalTitle">Central de Avisos — Generation Brasil</h3>
+    <div class="subtitle" id="modalSub"></div>
+    <textarea id="modalTexto"></textarea>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="primary" onclick="copiarTexto()">📋 Copiar</button>
+        <button onclick="enviarWhatsApp()">💬 WhatsApp</button>
+        <button id="btnModalICS" onclick="baixarICSAtual()">📅 Baixar .ICS</button>
+      </div>
+      <button onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://htxzxqntmphrfsnpttxy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_fkj8IxaAG2yUqKumWV3_Xw_eJgEENL8";
+let supabaseClient = null;
+let isApplyingRemote = false;
+const STORAGE_KEY = "generation_datapulse_nov26_fev27_v4";
+const INITIAL_DATA = [
+  {
+    "id_slot": "APR-001",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-02",
+    "data_br": "02/11/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-002",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-03",
+    "data_br": "03/11/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-003",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-04",
+    "data_br": "04/11/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-004",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-05",
+    "data_br": "05/11/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-005",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-06",
+    "data_br": "06/11/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-006",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-09",
+    "data_br": "09/11/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-007",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-10",
+    "data_br": "10/11/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-008",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-11",
+    "data_br": "11/11/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-009",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-12",
+    "data_br": "12/11/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-010",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-13",
+    "data_br": "13/11/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-011",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-16",
+    "data_br": "16/11/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-012",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-17",
+    "data_br": "17/11/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-013",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-18",
+    "data_br": "18/11/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-014",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-19",
+    "data_br": "19/11/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-015",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-20",
+    "data_br": "20/11/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-016",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-23",
+    "data_br": "23/11/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-017",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-24",
+    "data_br": "24/11/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "DUP-02",
+    "dupla": "Dupla 02",
+    "integrante_1": "Felipe S2",
+    "integrante_2": "Yuri M",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-018",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-25",
+    "data_br": "25/11/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "DUP-03",
+    "dupla": "Dupla 03",
+    "integrante_1": "Guilherme V1",
+    "integrante_2": "Leandro S1",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Hoje",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-019",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-26",
+    "data_br": "26/11/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "DUP-04",
+    "dupla": "Dupla 04",
+    "integrante_1": "Joao G2",
+    "integrante_2": "Alessandra Correa",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-020",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-27",
+    "data_br": "27/11/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "DUP-05",
+    "dupla": "Dupla 05",
+    "integrante_1": "Silvana T",
+    "integrante_2": "Caique S",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-021",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-11 (Novembro)",
+    "data_iso": "2026-11-30",
+    "data_br": "30/11/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "DUP-06",
+    "dupla": "Dupla 06",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Pendente",
+    "observacoes": "Segunda-feira ajustada para 30/11/2026"
+  },
+  {
+    "id_slot": "APR-022",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-01",
+    "data_br": "01/12/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "DUP-07",
+    "dupla": "Dupla 07",
+    "integrante_1": "Alvaro C",
+    "integrante_2": "Lucas A2",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-023",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-02",
+    "data_br": "02/12/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "DUP-08",
+    "dupla": "Dupla 08",
+    "integrante_1": "Danilo B",
+    "integrante_2": "Isabela O",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-024",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-03",
+    "data_br": "03/12/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "DUP-09",
+    "dupla": "Dupla 09",
+    "integrante_1": "Roberta S3",
+    "integrante_2": "Alessandra D",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-025",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-04",
+    "data_br": "04/12/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "DUP-10",
+    "dupla": "Dupla 10",
+    "integrante_1": "Laiza",
+    "integrante_2": "Mayara P",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-026",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-07",
+    "data_br": "07/12/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "DUP-11",
+    "dupla": "Dupla 11",
+    "integrante_1": "Stefani P",
+    "integrante_2": "Pablo H",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-027",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-08",
+    "data_br": "08/12/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "DUP-12",
+    "dupla": "Dupla 12",
+    "integrante_1": "Marcos O",
+    "integrante_2": "Adrielly O",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-028",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-09",
+    "data_br": "09/12/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "DUP-13",
+    "dupla": "Dupla 13",
+    "integrante_1": "Diogo V",
+    "integrante_2": "Joao P1",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-029",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-10",
+    "data_br": "10/12/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "DUP-14",
+    "dupla": "Dupla 14",
+    "integrante_1": "Daniel B",
+    "integrante_2": "Marcos M1",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-030",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-11",
+    "data_br": "11/12/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "DUP-15",
+    "dupla": "Dupla 15",
+    "integrante_1": "Nathalia",
+    "integrante_2": "Gabriel F",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-031",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-14",
+    "data_br": "14/12/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "DUP-16",
+    "dupla": "Dupla 16",
+    "integrante_1": "Jacqueline S",
+    "integrante_2": "Lucilene",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "Agendado",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-032",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-15",
+    "data_br": "15/12/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-033",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-16",
+    "data_br": "16/12/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-034",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-17",
+    "data_br": "17/12/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-035",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-18",
+    "data_br": "18/12/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-036",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-21",
+    "data_br": "21/12/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-037",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-22",
+    "data_br": "22/12/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-038",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-23",
+    "data_br": "23/12/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-039",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-24",
+    "data_br": "24/12/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-040",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-25",
+    "data_br": "25/12/2026",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-041",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-28",
+    "data_br": "28/12/2026",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-042",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-29",
+    "data_br": "29/12/2026",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-043",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-30",
+    "data_br": "30/12/2026",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-044",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2026-12 (Dezembro)",
+    "data_iso": "2026-12-31",
+    "data_br": "31/12/2026",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-045",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-01",
+    "data_br": "01/01/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-046",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-04",
+    "data_br": "04/01/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-047",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-05",
+    "data_br": "05/01/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-048",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-06",
+    "data_br": "06/01/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-049",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-07",
+    "data_br": "07/01/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-050",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-08",
+    "data_br": "08/01/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-051",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-11",
+    "data_br": "11/01/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-052",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-12",
+    "data_br": "12/01/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-053",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-13",
+    "data_br": "13/01/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-054",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-14",
+    "data_br": "14/01/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-055",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-15",
+    "data_br": "15/01/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-056",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-18",
+    "data_br": "18/01/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-057",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-19",
+    "data_br": "19/01/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-058",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-20",
+    "data_br": "20/01/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-059",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-21",
+    "data_br": "21/01/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-060",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-22",
+    "data_br": "22/01/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-061",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-25",
+    "data_br": "25/01/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-062",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-26",
+    "data_br": "26/01/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-063",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-27",
+    "data_br": "27/01/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-064",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-28",
+    "data_br": "28/01/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-065",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-01 (Janeiro)",
+    "data_iso": "2027-01-29",
+    "data_br": "29/01/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-066",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-01",
+    "data_br": "01/02/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-067",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-02",
+    "data_br": "02/02/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-068",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-03",
+    "data_br": "03/02/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-069",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-04",
+    "data_br": "04/02/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-070",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-05",
+    "data_br": "05/02/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-071",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-08",
+    "data_br": "08/02/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-072",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-09",
+    "data_br": "09/02/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-073",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-10",
+    "data_br": "10/02/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-074",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-11",
+    "data_br": "11/02/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-075",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-12",
+    "data_br": "12/02/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-076",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-15",
+    "data_br": "15/02/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-077",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-16",
+    "data_br": "16/02/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-078",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-17",
+    "data_br": "17/02/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-079",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-18",
+    "data_br": "18/02/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-080",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-19",
+    "data_br": "19/02/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-081",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-22",
+    "data_br": "22/02/2027",
+    "dia_semana": "Segunda-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-082",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-23",
+    "data_br": "23/02/2027",
+    "dia_semana": "Terça-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-083",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-24",
+    "data_br": "24/02/2027",
+    "dia_semana": "Quarta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-084",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-25",
+    "data_br": "25/02/2027",
+    "dia_semana": "Quinta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  },
+  {
+    "id_slot": "APR-085",
+    "projeto": "Generation — Análise de Dados",
+    "ano_mes": "2027-02 (Fevereiro)",
+    "data_iso": "2027-02-26",
+    "data_br": "26/02/2027",
+    "dia_semana": "Sexta-feira",
+    "dupla_id": "",
+    "dupla": "",
+    "integrante_1": "",
+    "integrante_2": "",
+    "tema_abertura": "",
+    "horario": "",
+    "status": "A Definir",
+    "observacoes": ""
+  }
+];
+const TEMAS = [
+  "O que faz um Analista de Dados na Generation e no dia a dia?",
+  "Dados brutos vs. Informação estratégica: como decisões ganham clareza",
+  "Estatística Descritiva na prática: média, mediana, moda e dispersão",
+  "SQL essencial: como consultar, filtrar e cruzar tabelas com segurança",
+  "Data Cleaning: tratando valores nulos, duplicatas e inconsistências",
+  "Storytelling com Dados: estruturando uma apresentação clara de abertura",
+  "Visualização de Dados: escolhendo gráficos sem distorcer a leitura",
+  "Planilhas, SQL, BI e Python: como escolher a ferramenta certa para cada etapa",
+  "Métricas e KPIs: indicadores acionáveis vs. métricas de vaidade",
+  "LGPD e Ética de Dados: cuidados essenciais com dados pessoais e sensíveis",
+  "Análise Exploratória (EDA): fazendo boas perguntas antes de tirar conclusões",
+  "Funil e retenção: acompanhando jornadas e resultados com dados",
+  "Padronização e automação de rotinas analíticas no dia a dia",
+  "Comunicação técnica: traduzindo números para diferentes públicos"
+];
+
+let rows = loadData();
+let viewMode = "cards";
+let onlyFilled = false;
+let onlyModified = false;
+let currentItem = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+async function saveData(changedItem = null) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+  } catch (e) {}
+
+  if (!supabaseClient || isApplyingRemote) return;
+  try {
+    // Ao editar um campo, envia somente o registro alterado.
+    // Isso evita dezenas de eventos Realtime e atualizações concorrentes.
+    const payload = changedItem
+      ? [{ id_slot: changedItem.id_slot, payload: changedItem }]
+      : rows.map(item => ({ id_slot: item.id_slot, payload: item }));
+    const { error } = await supabaseClient
+      .from("datapulse_calendar")
+      .upsert(payload, { onConflict: "id_slot" });
+    if (error) throw error;
+    toast("Salvo e sincronizado com a turma");
+  } catch (error) {
+    console.error("Erro ao sincronizar calendário:", error);
+    toast("Salvo neste navegador, mas não sincronizou. Verifique a conexão.");
+  }
+}
+
+async function carregarDadosRemotos() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from("datapulse_calendar")
+      .select("id_slot,payload")
+      .order("id_slot");
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      const seed = INITIAL_DATA.map(item => ({ id_slot: item.id_slot, payload: item }));
+      const { error: seedError } = await supabaseClient
+        .from("datapulse_calendar")
+        .upsert(seed, { onConflict: "id_slot" });
+      if (seedError) throw seedError;
+      rows = JSON.parse(JSON.stringify(INITIAL_DATA));
+    } else {
+      rows = data.map(item => item.payload).filter(Boolean);
+    }
+
+    isApplyingRemote = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); } catch (e) {}
+    render();
+    isApplyingRemote = false;
+    toast("Calendário conectado e atualizado");
+  } catch (error) {
+    isApplyingRemote = false;
+    console.error("Erro ao carregar calendário remoto:", error);
+    toast("Não foi possível conectar ao calendário compartilhado. Exibindo dados locais.");
+  }
+}
+
+async function iniciarSincronizacao() {
+  const configurado = SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("COLE_A_") &&
+    SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("COLE_A_");
+  if (!configurado || !window.supabase) {
+    console.info("Supabase ainda não configurado: usando armazenamento local.");
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  await carregarDadosRemotos();
+  let refreshTimer = null;
+  supabaseClient
+    .channel("datapulse-calendar-live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "datapulse_calendar" }, () => {
+      // Agrupa eventos e não reconstrói a tela enquanto alguém está digitando.
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        const active = document.activeElement;
+        const editing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+        if (!editing) carregarDadosRemotos();
+      }, 900);
+    })
+    .subscribe();
+}
+
+function isModified(r) {
+  const base = INITIAL_DATA.find(x => x.id_slot === r.id_slot);
+  if (!base) return true;
+  const fields = ["dupla", "integrante_1", "integrante_2", "tema_abertura", "horario", "status", "observacoes"];
+  return fields.some(f => (r[f] || "").trim() !== (base[f] || "").trim());
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.style.display = "none", 2200);
+}
+
+function esc(v) {
+  return (v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function setView(mode) {
+  viewMode = mode;
+  document.getElementById("tabCards").classList.toggle("active", mode === "cards");
+  document.getElementById("tabTabela").classList.toggle("active", mode === "table");
+  render();
+}
+
+function filtrarProximas() {
+  onlyFilled = true;
+  onlyModified = false;
+  document.getElementById("filtroMes").value = "ALL";
+  document.getElementById("filtroStatus").value = "ALL";
+  document.getElementById("busca").value = "";
+  render();
+  toast("Exibindo dias com dupla ou status definido");
+}
+
+function filtrarAlterados() {
+  onlyModified = !onlyModified;
+  onlyFilled = false;
+  render();
+  toast(onlyModified ? "Exibindo apenas itens alterados ou inclusos" : "Mostrando todos os dias");
+}
+
+function limparFiltros() {
+  onlyFilled = false;
+  onlyModified = false;
+  document.getElementById("busca").value = "";
+  document.getElementById("filtroMes").value = "ALL";
+  document.getElementById("filtroStatus").value = "ALL";
+  render();
+}
+
+function updateField(id, field, val) {
+  const item = rows.find(r => r.id_slot === id);
+  if (!item) return;
+  item[field] = val;
+  if ((field === "integrante_1" || field === "integrante_2" || field === "dupla") && item.status === "A Definir") {
+    if (item.integrante_1 || item.integrante_2 || item.dupla) {
+      item.status = "Agendado";
+    }
+  }
+  saveData(item);
+  renderKPIs();
+  renderBanner();
+}
+
+function sortearTemas() {
+  let i = 0, n = 0;
+  rows.forEach(r => {
+    if ((r.integrante_1 || r.integrante_2 || r.dupla) && (!r.tema_abertura || !r.tema_abertura.trim())) {
+      r.tema_abertura = TEMAS[i % TEMAS.length];
+      i++;
+      n++;
+    }
+  });
+  saveData();
+  render();
+  toast(n ? `${n} tema(s) sugerido(s) adicionado(s)` : "Todas as duplas já têm tema");
+}
+
+function renderBanner() {
+  const hoje = rows.find(r => r.data_iso === "2026-11-25" || r.status === "Hoje") || rows[0];
+  const dupla = [hoje.dupla, [hoje.integrante_1, hoje.integrante_2].filter(Boolean).join(" e ")].filter(Boolean).join(" — ") || "A definir";
+  const tema = hoje.tema_abertura && hoje.tema_abertura.trim() ? hoje.tema_abertura : "Tema livre / a definir";
+  const modCount = rows.filter(isModified).length;
+  document.getElementById("bannerHoje").innerHTML = `
+    <div>
+      <strong>📌 Destaque do dia (${hoje.data_br} — ${hoje.dia_semana}):</strong>
+      <span>${dupla}</span> • <span style="color:var(--muted)">${tema}</span>
+      ${modCount ? ` • <span class="badge b-modificado">${modCount} alteração(ões)/inclusão(ões)</span>` : ""}
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button onclick="abrirResumoGeral()">📢 Resumo p/ Turma</button>
+      <button class="primary" onclick="abrirModal('${hoje.id_slot}')">📣 Aviso do Dia</button>
+    </div>
+  `;
+}
+
+function renderKPIs() {
+  const total = rows.length;
+  const comDupla = rows.filter(r => r.dupla || r.integrante_1 || r.integrante_2).length;
+  const alterados = rows.filter(isModified).length;
+  const concluidos = rows.filter(r => r.status === "Concluído").length;
+
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><div class="lbl">Dias Úteis (Nov–Fev)</div><div class="num">${total}</div></div>
+    <div class="kpi"><div class="lbl">Com Dupla / Integrantes</div><div class="num">${comDupla}</div></div>
+    <div class="kpi"><div class="lbl">Alterados / Inclusos</div><div class="num">${alterados}</div></div>
+    <div class="kpi"><div class="lbl">Concluídos</div><div class="num">${concluidos}</div></div>
+  `;
+}
+
+function getFiltered() {
+  const q = document.getElementById("busca").value.trim().toLowerCase();
+  const mes = document.getElementById("filtroMes").value;
+  const st = document.getElementById("filtroStatus").value;
+
+  return rows.filter(r => {
+    if (onlyModified && !isModified(r)) return false;
+    if (onlyFilled && !(r.dupla || r.integrante_1 || r.integrante_2 || (r.status && r.status !== "A Definir"))) return false;
+    if (mes !== "ALL" && r.ano_mes !== mes) return false;
+    if (st !== "ALL" && r.status !== st) return false;
+    if (q) {
+      const txt = `${r.data_br} ${r.dia_semana} ${r.dupla} ${r.integrante_1} ${r.integrante_2} ${r.tema_abertura} ${r.observacoes}`.toLowerCase();
+      if (!txt.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function statusSelect(r) {
+  const opts = ["Hoje", "Agendado", "Concluído", "Pendente", "A Definir"];
+  return `<select onchange="updateField('${r.id_slot}', 'status', this.value)">` +
+    opts.map(o => `<option value="${o}" ${r.status === o ? "selected" : ""}>${o}</option>`).join("") +
+    `</select>`;
+}
+
+function render() {
+  renderBanner();
+  renderKPIs();
+  const list = getFiltered();
+  const area = document.getElementById("viewArea");
+
+  if (!list.length) {
+    area.innerHTML = `<div class="kpi">Nenhum dia encontrado com os filtros atuais.</div>`;
+    return;
+  }
+
+  if (viewMode === "cards") {
+    area.innerHTML = `<div class="cards-grid">` + list.map(r => {
+      const isHoje = r.data_iso === "2026-11-25" || r.status === "Hoje";
+      const mod = isModified(r);
+      const stCls = "b-" + (r.status || "A Definir").replace(/\s+/g, "\ ");
+      return `
+        <article class="slot-card ${isHoje ? "is-hoje" : ""} ${mod ? "is-alterado" : ""}">
+          <div class="card-top">
+            <div>
+              <strong>${r.data_br}</strong>
+              <span class="subtitle">• ${r.dia_semana}</span>
+            </div>
+            <div class="badges-right">
+              ${mod ? `<span class="badge b-modificado">Editado</span>` : ""}
+              <span class="badge ${stCls}">${r.status}</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="field-box">
+              <label>Dupla</label>
+              <input value="${esc(r.dupla)}" onchange="updateField('${r.id_slot}', 'dupla', this.value)" placeholder="Ex: Dupla 17" />
+            </div>
+            <div class="field-box">
+              <label>Horário</label>
+              <input value="${esc(r.horario)}" onchange="updateField('${r.id_slot}', 'horario', this.value)" placeholder="Ex: 09:00" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="field-box">
+              <label>Integrante 1</label>
+              <input value="${esc(r.integrante_1)}" onchange="updateField('${r.id_slot}', 'integrante_1', this.value)" placeholder="Nome 1" />
+            </div>
+            <div class="field-box">
+              <label>Integrante 2</label>
+              <input value="${esc(r.integrante_2)}" onchange="updateField('${r.id_slot}', 'integrante_2', this.value)" placeholder="Nome 2" />
+            </div>
+          </div>
+          <div class="field-box">
+            <label>Tema de Abertura</label>
+            <input value="${esc(r.tema_abertura)}" onchange="updateField('${r.id_slot}', 'tema_abertura', this.value)" placeholder="Digite ou sorteie um tema..." />
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; align-items:end;">
+            <div class="field-box">
+              <label>Status</label>
+              ${statusSelect(r)}
+            </div>
+            <button onclick="abrirModal('${r.id_slot}')">📣 Avisar</button>
+          </div>
+          <div class="field-box">
+            <label>Observações</label>
+            <input value="${esc(r.observacoes)}" onchange="updateField('${r.id_slot}', 'observacoes', this.value)" placeholder="Anotações..." />
+          </div>
+        </article>
+      `;
+    }).join("") + `</div>`;
+  } else {
+    area.innerHTML = `
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:96px;">Data</th>
+              <th style="width:110px;">Dia</th>
+              <th style="width:95px;">Dupla</th>
+              <th style="width:130px;">Integrante 1</th>
+              <th style="width:130px;">Integrante 2</th>
+              <th>Tema de Abertura</th>
+              <th style="width:92px;">Horário</th>
+              <th style="width:120px;">Status</th>
+              <th style="width:155px;">Observações</th>
+              <th style="width:90px;">Aviso</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(r => {
+              const isHoje = r.data_iso === "2026-11-25" || r.status === "Hoje";
+              const mod = isModified(r);
+              return `
+                <tr class="${isHoje ? "row-hoje" : (mod ? "row-alterado" : "")}">
+                  <td><strong>${r.data_br}</strong> ${mod ? `<span class="badge b-modificado">Editado</span>` : ""}</td>
+                  <td>${r.dia_semana}</td>
+                  <td><input class="cell-input" value="${esc(r.dupla)}" onchange="updateField('${r.id_slot}', 'dupla', this.value)" placeholder="Dupla..." /></td>
+                  <td><input class="cell-input" value="${esc(r.integrante_1)}" onchange="updateField('${r.id_slot}', 'integrante_1', this.value)" placeholder="Integrante 1" /></td>
+                  <td><input class="cell-input" value="${esc(r.integrante_2)}" onchange="updateField('${r.id_slot}', 'integrante_2', this.value)" placeholder="Integrante 2" /></td>
+                  <td><input class="cell-input" value="${esc(r.tema_abertura)}" onchange="updateField('${r.id_slot}', 'tema_abertura', this.value)" placeholder="Tema de abertura..." /></td>
+                  <td><input class="cell-input" value="${esc(r.horario)}" onchange="updateField('${r.id_slot}', 'horario', this.value)" placeholder="09:00" /></td>
+                  <td>${statusSelect(r)}</td>
+                  <td><input class="cell-input" value="${esc(r.observacoes)}" onchange="updateField('${r.id_slot}', 'observacoes', this.value)" placeholder="Observações..." /></td>
+                  <td><button onclick="abrirModal('${r.id_slot}')">📣 Avisar</button></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+function abrirModal(id) {
+  const r = rows.find(x => x.id_slot === id);
+  if (!r) return;
+  currentItem = r;
+  const dupla = [r.dupla, [r.integrante_1, r.integrante_2].filter(Boolean).join(" e ")].filter(Boolean).join(" — ") || "A definir";
+  const tema = r.tema_abertura && r.tema_abertura.trim() ? r.tema_abertura : "A definir";
+  const hora = r.horario && r.horario.trim() ? r.horario : "A confirmar";
+
+  document.getElementById("modalTitle").textContent = "Aviso do Dia — Generation Brasil";
+  document.getElementById("btnModalICS").style.display = "inline-block";
+  document.getElementById("modalSub").textContent = `${r.data_br} (${r.dia_semana}) • ${r.projeto}`;
+  document.getElementById("modalTexto").value =
+`📊 *Generation Brasil — Abertura de Análise de Dados*
+📅 *Data:* ${r.data_br} (${r.dia_semana})
+⏰ *Horário:* ${hora}
+👥 *Dupla:* ${dupla}
+💡 *Tema:* ${tema}${r.observacoes ? "\n📝 *Obs.:* " + r.observacoes : ""}`;
+  document.getElementById("modalAviso").classList.add("open");
+}
+
+function abrirResumoGeral() {
+  currentItem = null;
+  const agendados = rows.filter(r => r.dupla || r.integrante_1 || r.integrante_2 || isModified(r));
+  const linhas = agendados.map(r => {
+    const dupla = [r.dupla, [r.integrante_1, r.integrante_2].filter(Boolean).join(" e ")].filter(Boolean).join(" — ") || "A definir";
+    const partes = [`• *${r.data_br}* (${r.dia_semana.slice(0,3)}): ${dupla}`];
+    if (r.horario) partes.push(`⏰ ${r.horario}`);
+    if (r.tema_abertura) partes.push(`💡 ${r.tema_abertura}`);
+    if (r.status) partes.push(`[${r.status}]`);
+    if (r.observacoes) partes.push(`(${r.observacoes})`);
+    return partes.join(" • ");
+  });
+
+  document.getElementById("modalTitle").textContent = "Resumo Atualizado para a Turma — Generation Brasil";
+  document.getElementById("btnModalICS").style.display = "none";
+  document.getElementById("modalSub").textContent = "Copie ou envie no WhatsApp/Discord para todos acompanharem alterações e inclusões";
+  document.getElementById("modalTexto").value =
+`📊 *Generation Brasil — Cronograma Atualizado (Análise de Dados)*
+Confira os dias definidos, alterações e inclusões:
+
+${linhas.join("\n")}
+
+📎 Dica: baixe o .CSV ou .ICS mais recente do painel para manter sua agenda atualizada.`;
+  document.getElementById("modalAviso").classList.add("open");
+}
+
+function fecharModal() {
+  document.getElementById("modalAviso").classList.remove("open");
+  currentItem = null;
+}
+
+function copiarTexto() {
+  navigator.clipboard?.writeText(document.getElementById("modalTexto").value);
+  toast("Texto copiado");
+}
+
+function enviarWhatsApp() {
+  const txt = encodeURIComponent(document.getElementById("modalTexto").value);
+  window.open(`https://wa.me/?text=${txt}`, "_blank");
+}
+
+function buildICS(items) {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Generation Brasil DataPulse//Abertura Analise de Dados//PT"
+  ];
+  items.forEach(r => {
+    const ymd = r.data_iso.replace(/-/g, "");
+    const dupla = [r.dupla, [r.integrante_1, r.integrante_2].filter(Boolean).join(" e ")].filter(Boolean).join(" - ") || "A definir";
+    const tema = r.tema_abertura || "A definir";
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:${r.id_slot}-${ymd}@generationdatapulse`);
+    lines.push(`DTSTART;VALUE=DATE:${ymd}`);
+    lines.push(`SUMMARY:Generation Brasil — Abertura Análise de Dados: ${dupla}`);
+    lines.push(`DESCRIPTION:Data: ${r.data_br} | Dupla: ${dupla} | Tema: ${tema}`);
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
+function download(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function baixarICSAtual() {
+  if (!currentItem) return;
+  download(`generation_abertura_${currentItem.data_iso}.ics`, buildICS([currentItem]), "text/calendar;charset=utf-8");
+  toast("Convite .ICS baixado");
+}
+
+function exportICS() {
+  download("generation_calendario_abertura_nov26_fev27.ics", buildICS(rows), "text/calendar;charset=utf-8");
+  toast("Calendário .ICS exportado");
+}
+
+function exportCSV() {
+  const cols = ["id_slot","projeto","ano_mes","data_iso","data_br","dia_semana","dupla","integrante_1","integrante_2","tema_abertura","horario","status","observacoes"];
+  const out = [cols.join(",")];
+  rows.forEach(r => {
+    out.push(cols.map(c => `"${(r[c] || "").toString().replace(/"/g, '""')}"`.join(",")));
+  });
+  download("generation_calendario_abertura_nov26_fev27.csv", out.join("\n"), "text/csv;charset=utf-8");
+  toast("CSV exportado");
+}
+
+function resetDados() {
+  if (!confirm("Restaurar os dados originais de Novembro/2026 a Fevereiro/2027?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  rows = JSON.parse(JSON.stringify(INITIAL_DATA));
+  saveData();
+  render();
+  toast("Dados restaurados");
+}
+
+function toggleTheme() {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  document.documentElement.setAttribute("data-theme", isLight ? "" : "light");
+}
+
+render();
+iniciarSincronizacao();
+</script>
+</body>
+</html>
